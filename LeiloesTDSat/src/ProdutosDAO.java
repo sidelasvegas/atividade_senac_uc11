@@ -35,7 +35,63 @@ public class ProdutosDAO {
             fecharRecursos();
         }
     }
+public void venderProduto(int id) {
+        conn = new conectaDAO().connectDB();
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Erro ao conectar ao banco de dados.");
+            return;
+        }
 
+        String sql = "UPDATE produtos SET status = ? WHERE id = ?";
+
+        try {
+            prep = conn.prepareStatement(sql);
+            prep.setString(1, "Vendido");
+            prep.setInt(2, id);
+
+            int linhasAfetadas = prep.executeUpdate();
+            if (linhasAfetadas > 0) {
+                JOptionPane.showMessageDialog(null, "Produto vendido com sucesso!");
+            } else {
+                JOptionPane.showMessageDialog(null, "Nenhum produto encontrado com o ID informado.");
+            }
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, "Erro ao vender produto: " + erro.getMessage());
+        } finally {
+            fecharRecursos();
+        }
+    }
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+        listagem.clear();
+        conn = new conectaDAO().connectDB();
+        if (conn == null) {
+            return listagem;
+        }
+
+        String sql = "SELECT id, nome, valor, status FROM produtos WHERE status = ?";
+
+        try {
+            prep = conn.prepareStatement(sql);
+            prep.setString(1, "Vendido");
+            resultset = prep.executeQuery();
+
+            while (resultset.next()) {
+                ProdutosDTO produto = new ProdutosDTO();
+                produto.setId(resultset.getInt("id"));
+                produto.setNome(resultset.getString("nome"));
+                produto.setValor(resultset.getInt("valor"));
+                produto.setStatus(resultset.getString("status"));
+                listagem.add(produto);
+            }
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, "Erro ao listar produtos vendidos: " + erro.getMessage());
+        } finally {
+            fecharRecursos();
+        }
+
+        return listagem;
+    }
     public ArrayList<ProdutosDTO> listarProdutos() {
         listagem.clear();
         conn = new conectaDAO().connectDB();
